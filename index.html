@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Tools - Free Online PDF Tools</title>
+
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fc;
+  color: #202b45;
+}
+
+header {
+  background: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 12px #00000010;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  color: #315fdb;
+}
+
+.hero {
+  text-align: center;
+  padding: 65px 15px 35px;
+}
+
+.hero h1 {
+  font-size: 38px;
+}
+
+.hero p {
+  color: #68738a;
+}
+
+.tool {
+  background: white;
+  max-width: 650px;
+  margin: 25px auto 70px;
+  padding: 35px;
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 5px 25px #0000000c;
+}
+
+.upload {
+  border: 2px dashed #8ca9ed;
+  border-radius: 12px;
+  padding: 35px 15px;
+  margin: 20px 0;
+  background: #f8faff;
+}
+
+input {
+  max-width: 100%;
+  margin: 15px 0;
+}
+
+button {
+  background: #315fdb;
+  color: white;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+button:hover {
+  background: #2048b5;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+#status {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #778096;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">PDF TOOLS</div>
+  <div>Free PDF Tools</div>
+</header>
+
+<section class="hero">
+  <h1>All Your PDF Tools in One Place</h1>
+  <p>Merge your PDF files quickly and easily.</p>
+</section>
+
+<main class="tool">
+  <h2>Merge PDF</h2>
+  <p>Select multiple PDF files to combine them.</p>
+
+  <div class="upload">
+    <p>Choose your PDF files</p>
+    <input
+      type="file"
+      id="files"
+      accept=".pdf,application/pdf"
+      multiple
+    >
+  </div>
+
+  <button id="mergeBtn" onclick="mergePDF()">
+    Merge PDF
+  </button>
+
+  <div id="status" aria-live="polite"></div>
+</main>
+
+<main class="tool">
+  <h2>Compress PDF</h2>
+  <p>Optimize your PDF file size.</p>
+
+  <div class="upload">
+    <p>Select your PDF file</p>
+    <input type="file" id="compressFile"
+      accept=".pdf,application/pdf">
+  </div>
+
+  <button id="compressBtn" onclick="compressPDF()">
+    Compress PDF
+  </button>
+
+  <div id="compressStatus" aria-live="polite"></div>
+</main>
+
+<main class="tool">
+  <h2>PDF to JPG</h2>
+  <p>Convert every PDF page into a JPG image.</p>
+
+  <div class="upload">
+    <p>Select your PDF file</p>
+    <input
+      type="file"
+      id="jpgFile"
+      accept=".pdf,application/pdf"
+    >
+  </div>
+
+  <button id="jpgBtn" onclick="convertToJPG()">
+    Convert to JPG
+  </button>
+
+  <div id="jpgStatus" aria-live="polite"></div>
+</main>
+
+<main class="tool">
+  <h2>JPG to PDF</h2>
+  <p>Convert multiple JPG images into one PDF file.</p>
+
+  <div class="upload">
+    <p>Select your images</p>
+    <input
+      type="file"
+      id="imageFiles"
+      accept="image/jpeg,image/png"
+      multiple
+    >
+  </div>
+
+  <button id="imageBtn" onclick="convertImagesToPDF()">
+    Convert to PDF
+  </button>
+
+  <div id="imageStatus" aria-live="polite"></div>
+</main>
+<main class="tool">
+    <h2>PDF to Word</h2>
+    <p>Convert your PDF file into an editable Word document.</p>
+
+    <input type="file" id="pdfWordFile" accept=".pdf">
+
+    <button onclick="convertPDFtoWord()">
+        Convert to Word
+    </button>
+
+    <p id="pdfWordStatus"></p>
+</main>
+<footer>
+  © 2026 PDF Tools. All rights reserved.
+</footer>
+
+<main class="tool">
+  <h2>Split PDF</h2>
+  <p>Extract selected pages from your PDF.</p>
+
+  <div class="upload">
+    <p>Select your PDF file</p>
+    <input
+      type="file"
+      id="splitFile"
+      accept=".pdf,application/pdf"
+    >
+  </div>
+
+  <p>Starting Page</p>
+  <input type="number" id="startPage" min="1" value="1">
+
+  <p>Ending Page</p>
+  <input type="number" id="endPage" min="1" value="1">
+
+  <br><br>
+
+  <button id="splitBtn" onclick="splitPDF()">
+    Split PDF
+  </button>
+
+  <div id="splitStatus" aria-live="polite"></div>
+</main>
+
+async function compressPDF() {
+  const file = document.getElementById("compressFile").files[0];
+  const status = document.getElementById("compressStatus");
+  const button = document.getElementById("compressBtn");
+
+  if (!file) {
+    status.textContent = "Please select a PDF file.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Optimizing PDF...";
+
+  try {
+    const bytes = await file.arrayBuffer();
+
+    const pdf = await PDFLib.PDFDocument.load(bytes);
+
+    const result = await pdf.save({
+      useObjectStreams: true
+    });
+
+    const blob = new Blob([result], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "optimized-pdf.pdf";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    const before = (file.size / 1024).toFixed(2);
+    const after = (result.length / 1024).toFixed(2);
+
+    status.textContent =
+      "Original: " + before + " KB | New: " + after +
+      " KB. Optimization complete.";
+  } catch (error) {
+    status.textContent = "Unable to optimize this PDF.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+async function convertToJPG() {
+  const file = document.getElementById("jpgFile").files[0];
+  const status = document.getElementById("jpgStatus");
+  const button = document.getElementById("jpgBtn");
+
+  if (!file) {
+    status.textContent = "Please select a PDF file.";
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    status.textContent = "Converting PDF pages...";
+
+    const bytes = await file.arrayBuffer();
+
+    const pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(bytes)
+    }).promise;
+
+    const zip = new JSZip();
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      status.textContent =
+        "Converting page " + i + " of " + pdf.numPages;
+
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 1.5 });
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+
+      await page.render({
+        canvasContext: context,
+        viewport: viewport
+      }).promise;
+
+      const blob = await new Promise(resolve => {
+        canvas.toBlob(resolve, "image/jpeg", 0.85);
+      });
+
+      if (!blob) {
+        throw new Error("JPG conversion failed.");
+      }
+
+      zip.file("page-" + i + ".jpg", blob);
+
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+
+    status.textContent = "Creating ZIP file...";
+
+    const zipBlob = await zip.generateAsync({
+      type: "blob"
+    });
+
+    const url = URL.createObjectURL(zipBlob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "pdf-to-jpg-images.zip";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    status.textContent =
+      "Success! All " + pdf.numPages +
+      " pages converted into JPG images.";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent =
+      "Conversion failed. Please check your PDF and try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function convertImagesToPDF() {
+  const input = document.getElementById("imageFiles");
+  const status = document.getElementById("imageStatus");
+  const button = document.getElementById("imageBtn");
+
+  const files = Array.from(input.files);
+
+  if (files.length === 0) {
+    status.textContent = "Please select your images.";
+    return;
+  }
+
+  if (files.some(file =>
+    !["image/jpeg", "image/png"].includes(file.type)
+  )) {
+    status.textContent = "Only JPG and PNG images are supported.";
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    status.textContent = "Creating your PDF...";
+
+    const pdf = await PDFLib.PDFDocument.create();
+
+    for (let i = 0; i < files.length; i++) {
+      status.textContent =
+        "Adding image " + (i + 1) + " of " + files.length;
+
+      const bytes = await files[i].arrayBuffer();
+
+      const image = files[i].type === "image/png"
+        ? await pdf.embedPng(bytes)
+        : await pdf.embedJpg(bytes);
+
+      const page = pdf.addPage([image.width, image.height]);
+
+      page.drawImage(image, {
+        x: 0,
+        y: 0,
+        width: image.width,
+        height: image.height
+      });
+    }
+
+    const result = await pdf.save();
+
+    const blob = new Blob([result], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "images-to-pdf.pdf";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    status.textContent = "Success! Your PDF is ready.";
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Unable to create PDF. Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+<script>
+async function mergePDF() {
+  const input = document.getElementById("files");
+  const status = document.getElementById("status");
+  const button = document.getElementById("mergeBtn");
+
+  const files = Array.from(input.files);
+
+  if (files.length < 2) {
+    status.textContent = "Please select at least 2 PDF files.";
+    return;
+  }
+
+  if (files.some(file => file.type !== "application/pdf")) {
+    status.textContent = "Please select valid PDF files.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Merging your PDF files...";
+
+  try {
+    const merged = await PDFLib.PDFDocument.create();
+
+    for (const file of files) {
+      const bytes = await file.arrayBuffer();
+      const pdf = await PDFLib.PDFDocument.load(bytes);
+
+      const pages = await merged.copyPages(
+        pdf,
+        pdf.getPageIndices()
+      );
+
+      pages.forEach(page => merged.addPage(page));
+    }
+
+    const result = await merged.save();
+
+    const blob = new Blob([result], {
+      type: "application/pdf"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "merged-pdf.pdf";
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+    status.textContent = "Success! Your PDF is ready.";
+  } catch (error) {
+    status.textContent =
+      "Unable to merge these PDFs. Please check your files.";
+  } finally {
+    button.disabled = false;
+  }
+}
+async function splitPDF() {
+  const file = document.getElementById("splitFile").files[0];
+  const start = Number(document.getElementById("startPage").value);
+  const end = Number(document.getElementById("endPage").value);
+  const status = document.getElementById("splitStatus");
+  const button = document.getElementById("splitBtn");
+
+  if (!file) {
+    status.textContent = "Please select a PDF file.";
+    return;
+  }
+
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start) {
+    status.textContent = "Please enter valid page numbers.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Splitting PDF...";
+
+  try {
+    const bytes = await file.arrayBuffer();
+    const original = await PDFLib.PDFDocument.load(bytes);
+    const total = original.getPageCount();
+
+    if (end > total) {
+      throw new Error("The ending page exceeds the total page count: " + total);
+    }
+
+    const newPDF = await PDFLib.PDFDocument.create();
+
+    const pages = await newPDF.copyPages(
+      original,
+      Array.from({length: end - start + 1}, (_, i) => start - 1 + i)
+    );
+
+    pages.forEach(page => newPDF.addPage(page));
+
+    const result = await newPDF.save();
+    const blob = new Blob([result], {type: "application/pdf"});
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "split-pdf.pdf";
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    status.textContent = "Success! Your selected pages are ready.";
+  } catch (error) {
+    status.textContent = error.message || "Unable to split PDF.";
+  } finally {
+    button.disabled = false;
+  }
+}
+async function convertPDFtoWord() {
+    const fileInput = document.getElementById("pdfWordFile");
+    const status = document.getElementById("pdfWordStatus");
+
+    if (!fileInput.files.length) {
+        status.innerText = "Please select a PDF file first.";
+        return;
+    }
+
+    try {
+        status.innerText = "Converting PDF... Please wait.";
+
+        const file = fileInput.files[0];
+        const arrayBuffer = await file.arrayBuffer();
+
+        const pdf = await pdfjsLib.getDocument({
+            data: arrayBuffer
+        }).promise;
+
+        let fullText = "";
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+
+            const pageText = content.items
+                .map(item => item.str)
+                .join(" ");
+
+            fullText += `Page ${i}\n${pageText}\n\n`;
+        }
+
+        const doc = new docx.Document({
+            sections: [{
+                children: fullText.split("\n").map(line =>
+                    new docx.Paragraph({
+                        children: [
+                            new docx.TextRun(line)
+                        ]
+                    })
+                )
+            }]
+        });
+
+        const blob = await docx.Packer.toBlob(doc);
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = file.name.replace(/\.pdf$/i, "") + ".docx";
+        link.click();
+
+        URL.revokeObjectURL(url);
+
+        status.innerText = "PDF converted successfully!";
+    } catch (error) {
+        console.error(error);
+        status.innerText = "Conversion failed. Please try another PDF.";
+    }
+}
+</script>
+
+</body>
+</html>
